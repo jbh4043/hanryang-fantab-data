@@ -14,7 +14,7 @@ def main():
     for handle, source in CHANNELS.items():
         ch=api('channels',part='contentDetails',forHandle=handle)['items']
         if len(ch)!=1: raise RuntimeError('Channel not found: '+handle)
-        cid=ch[0]['id']; uploads=ch[0]['contentDetails']['relatedPlaylists']['uploads']; ids=[]; token=None; seen=set()
+        cid=ch[0]['id']; uploads='UULF'+cid[2:]; ids=[]; token=None; seen=set()
         while True:
             page=api('playlistItems',part='contentDetails',playlistId=uploads,maxResults=50,**({'pageToken':token} if token else {}))
             ids.extend(x['contentDetails']['videoId'] for x in page['items']); token=page.get('nextPageToken')
