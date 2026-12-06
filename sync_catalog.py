@@ -1,6 +1,6 @@
 import os, json, urllib.request, urllib.parse, urllib.error, datetime, pathlib, re
 KEY=os.environ.get('YOUTUBE_API_KEY')
-CHANNELS={'hanryangMusic':'한량1234 노래 다이어리','RyangSave1234':'한량1234 노래보관함'}
+CHANNELS={'RyangSave1234':'한량1234 노래보관함'}
 def api(method, **params):
     url='https://www.googleapis.com/youtube/v3/'+method+'?'+urllib.parse.urlencode({**params,'key':KEY})
     try:
