@@ -30,7 +30,7 @@ def main():
         counts[handle]=count
         print(f'{handle}: {count} public embeddable videos')
     if not all(counts.values()): raise RuntimeError('Empty channel catalog; previous file preserved')
-    output={'schema':1,'updatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'counts':counts,'items':sorted(rows.values(),key=lambda v:v['publishedAt'],reverse=True)}
+    output={'schema':1,'videoType':'regular','updatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'counts':counts,'items':sorted(rows.values(),key=lambda v:v['publishedAt'],reverse=True)}
     p=pathlib.Path('clip-catalog.json'); tmp=p.with_suffix('.tmp'); tmp.write_text(json.dumps(output,ensure_ascii=False,separators=(',',':')),encoding='utf-8'); tmp.replace(p)
     print(f'Total: {len(rows)} videos')
 if __name__=='__main__': main()
