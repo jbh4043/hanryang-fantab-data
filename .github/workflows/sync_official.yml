@@ -6,25 +6,37 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: official-youtube-catalog
+  group: fantab-catalog-publish-${{ github.repository }}
   cancel-in-progress: false
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - name: Fetch video lists
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Fetch video catalog
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python3 sync_official.py
-      - name: Publish
+      - name: Publish catalog
+        shell: bash
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add youtube-solo.json youtube-group.json
-          if ! git diff --cached --quiet; then
-            git commit -m 'Refresh official YouTube lists'
-            git pull --rebase
-            git push
-          fi
+          git add youtube-solo.json youtube-group.json youtube-archive.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh sync_official catalog'
+          for attempt in 1 2 3 4; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort
+              exit 1
+            fi
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$((attempt * 5))"
+          done
+          exit 1
+
