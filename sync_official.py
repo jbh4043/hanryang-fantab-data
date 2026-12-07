@@ -1,6 +1,6 @@
 import os, json, urllib.request, urllib.parse, datetime, pathlib, re
 KEY=os.environ.get('YOUTUBE_API_KEY')
-CHANNELS={'solo':'UCuoCL5doTWwXRBIQ2XrR8Zw','group':'UCx5t05D85_ojHUwY02HFaTA','archive':'UC7KNjesZGSEHA2sp5v8xeFg'}
+CHANNELS={'solo':'UCuoCL5doTWwXRBIQ2XrR8Zw','group':'UCx5t05D85_ojHUwY02HFaTA'}
 EXTRA={'dyFcMFIv47I','bc616Z2ltbk'}
 def api(method, **params):
     url='https://www.googleapis.com/youtube/v3/'+method+'?'+urllib.parse.urlencode({**params,'key':KEY})
@@ -28,8 +28,8 @@ def videos(ids):
             yield {'id':v['id'],'title':s['title'],'published':s['publishedAt'],'description':s.get('description',''),'channelId':s['channelId'],'duration':v.get('contentDetails',{}).get('duration','')}
 
 def short(v):
-    # A declared hashtag/title marker is a candidate, not an authoritative Shorts flag.
-    return bool(re.search(r'#shorts\b|#쇼츠|\bshorts\b|쇼츠',v['title']+' '+v['description'],re.I))
+    # Known titles and declared markers; Data API has no authoritative Shorts flag.
+    return bool(re.search(r'내일이 무서운거야|내 짝사랑|나에게 너는 뭐야|치지직 싱드컵|온[!！]? 데이루',v['title'],re.I) or re.search(r'#shorts\b|#쇼츠|\bshorts\b|쇼츠',v['title']+' '+v['description'],re.I))
 
 def main():
     if not KEY: raise RuntimeError('YOUTUBE_API_KEY missing')
@@ -39,6 +39,8 @@ def main():
         if name=='group': ids=list(dict.fromkeys(ids+sorted(EXTRA)))
         rows=[v for v in videos(ids) if v['channelId']==cid or (name=='group' and v['id'] in EXTRA)]
         if not rows: raise RuntimeError('Empty '+name+' catalog')
+        if name=='solo':
+            for row in rows: row['category']='shorts' if short(row) else 'solo'
         outputs[name]={'schema':1,'updatedAt':now,'source':name,'items':sorted(rows,key=lambda v:v['published'],reverse=True)}
     for name,data in outputs.items():
         p=pathlib.Path('youtube-'+name+'.json'); tmp=p.with_suffix('.tmp'); tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8'); tmp.replace(p)
