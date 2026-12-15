@@ -2,7 +2,7 @@ name: Sync official YouTube video lists
 on:
   workflow_dispatch:
   schedule:
-    - cron: '47 */6 * * *'
+    - cron: '47 * * * *'
 permissions:
   contents: write
 concurrency:
@@ -39,4 +39,3 @@ jobs:
             sleep "$((attempt * 5))"
           done
           exit 1
-
