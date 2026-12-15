@@ -2,7 +2,7 @@ name: Sync song clips
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 */3 * * *'
 permissions:
   contents: write
 concurrency:
@@ -17,7 +17,7 @@ jobs:
         with:
           fetch-depth: 0
           ref: main
-      - name: Fetch video catalog
+      - name: Fetch public video catalog
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python3 sync_catalog.py
@@ -28,7 +28,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add clip-catalog.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Refresh sync catalog'
+          git commit -m 'Refresh public video catalog'
           for attempt in 1 2 3 4; do
             git fetch origin main
             if ! git rebase origin/main; then
